@@ -1,0 +1,256 @@
+<section class="fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Overview of student enrollment, status distribution, and academic programs.</p>
+    </div>
+    <div class="page-actions">
+      <a routerLink="/students" class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <span>Manage Students</span>
+      </a>
+      <a routerLink="/students/new" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="M12 5v14" />
+        </svg>
+        <span>Add Student</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Summary KPI Cards -->
+  <div class="stats-grid">
+    <a routerLink="/students" class="card stat-card stat-card-link">
+      <div class="stat-top">
+        <span class="stat-label">Total Students</span>
+        <div class="stat-icon stat-icon-indigo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </div>
+      </div>
+      <div class="stat-value tabular-nums">{{ studentService.totalCount() }}</div>
+      <div class="stat-meta">Across {{ studentService.uniqueCourses().length }} active programs</div>
+    </a>
+
+    <a routerLink="/students" [queryParams]="{ status: 'Active' }" class="card stat-card stat-card-link">
+      <div class="stat-top">
+        <span class="stat-label">Active Students</span>
+        <div class="stat-icon stat-icon-emerald" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <polyline points="16 11 18 13 22 9" />
+          </svg>
+        </div>
+      </div>
+      <div class="stat-value tabular-nums">{{ studentService.activeCount() }}</div>
+      <div class="stat-meta text-success">{{ studentService.activeRate() }}% currently enrolled</div>
+    </a>
+
+    <a routerLink="/students" [queryParams]="{ status: 'Inactive' }" class="card stat-card stat-card-link">
+      <div class="stat-top">
+        <span class="stat-label">Inactive Students</span>
+        <div class="stat-icon stat-icon-amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="10" x2="10" y1="15" y2="9" />
+            <line x1="14" x2="14" y1="15" y2="9" />
+          </svg>
+        </div>
+      </div>
+      <div class="stat-value tabular-nums">{{ studentService.inactiveCount() }}</div>
+      <div class="stat-meta">
+        {{ studentService.totalCount() > 0 ? 100 - studentService.activeRate() : 0 }}% of total records
+      </div>
+    </a>
+
+    <div class="card stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Courses &amp; Depts</span>
+        <div class="stat-icon stat-icon-sky" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+        </div>
+      </div>
+      <div class="stat-value tabular-nums">{{ studentService.uniqueCourses().length }}</div>
+      <div class="stat-meta">{{ studentService.uniqueDepartments().length }} academic departments</div>
+    </div>
+  </div>
+
+  <!-- Analytics Grid -->
+  <div class="analytics-grid">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Enrollment by Course</h2>
+          <p class="card-subtitle">Active vs inactive split and program distribution</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="status-split">
+          <div class="status-split-labels">
+            <span>
+              <strong class="tabular-nums">{{ studentService.activeCount() }}</strong> Active
+            </span>
+            <span>
+              <strong class="tabular-nums">{{ studentService.inactiveCount() }}</strong> Inactive
+            </span>
+          </div>
+          <div class="split-track" role="img" [attr.aria-label]="studentService.activeRate() + '% active students'">
+            <div class="split-fill-active" [style.width.%]="studentService.activeRate()"></div>
+          </div>
+        </div>
+
+        @if (studentService.courseBreakdown().length > 0) {
+          <div class="course-bars">
+            @for (item of studentService.courseBreakdown(); track item.course) {
+              <div class="course-bar-row">
+                <div class="course-bar-info">
+                  <a
+                    routerLink="/students"
+                    [queryParams]="{ course: item.course }"
+                    class="course-bar-name"
+                  >
+                    {{ item.course }}
+                  </a>
+                  <span class="course-bar-count tabular-nums">
+                    {{ item.count }} ({{ item.percentage }}%)
+                  </span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" [style.width.%]="item.percentage"></div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="muted-empty">No student enrollment data yet.</p>
+        }
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Students by Year</h2>
+          <p class="card-subtitle">Current cohort distribution across study years</p>
+        </div>
+      </div>
+      <div class="card-body year-chart-body">
+        <div class="year-chart">
+          @for (item of studentService.yearBreakdown(); track item.year) {
+            <div class="year-col">
+              <span class="year-count tabular-nums">{{ item.count }}</span>
+              <div class="year-bar-track">
+                <div class="year-bar-fill" [style.height.%]="item.count > 0 ? item.heightPercent : 4"></div>
+              </div>
+              <span class="year-label">{{ item.label }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Students -->
+  <div class="card recent-card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Recent Enrollments</h2>
+        <p class="card-subtitle">Latest student records in the directory</p>
+      </div>
+      <a routerLink="/students" class="btn btn-secondary btn-sm">
+        <span>View All Students</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      </a>
+    </div>
+
+    @if (studentService.recentStudents().length > 0) {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Year</th>
+              <th>Status</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (student of studentService.recentStudents(); track student.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/students', student.id]" class="id-link mono">{{ student.id }}</a>
+                </td>
+                <td>
+                  <div class="student-cell">
+                    <span
+                      class="avatar avatar-sm"
+                      [style.backgroundColor]="studentService.getAvatarColor(student.fullName)"
+                    >
+                      {{ studentService.getInitials(student.fullName) }}
+                    </span>
+                    <div>
+                      <a [routerLink]="['/students', student.id]" class="student-name">
+                        {{ student.fullName }}
+                      </a>
+                      <div class="student-email">{{ student.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ student.course }}</td>
+                <td>{{ studentService.formatYear(student.yearOfStudy) }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge-active]="student.status === 'Active'"
+                    [class.badge-inactive]="student.status === 'Inactive'"
+                  >
+                    <span class="badge-dot"></span>
+                    {{ student.status }}
+                  </span>
+                </td>
+                <td style="text-align: right;">
+                  <a
+                    [routerLink]="['/students', student.id]"
+                    class="btn btn-secondary btn-sm"
+                  >
+                    Details
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+          </svg>
+        </div>
+        <h3>No students enrolled yet</h3>
+        <p>Get started by adding your first student record to the system.</p>
+        <a routerLink="/students/new" class="btn btn-primary">Add Student</a>
+      </div>
+    }
+  </div>
+</section>

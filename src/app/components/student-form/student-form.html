@@ -1,0 +1,283 @@
+<section class="fade-in">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/students">Students</a>
+    <span>/</span>
+    @if (isEditMode() && editingStudent()) {
+      <a [routerLink]="['/students', editingStudent()!.id]">{{ editingStudent()!.id }}</a>
+      <span>/</span>
+      <span>Edit</span>
+    } @else {
+      <span>{{ isEditMode() ? 'Edit Student' : 'Add Student' }}</span>
+    }
+  </nav>
+
+  @if (notFound()) {
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" x2="12" y1="8" y2="12" />
+            <line x1="12" x2="12.01" y1="16" y2="16" />
+          </svg>
+        </div>
+        <h3>Student record not found</h3>
+        <p>The student you are trying to edit does not exist in the current in-memory directory.</p>
+        <a routerLink="/students" class="btn btn-primary">Back to Students</a>
+      </div>
+    </div>
+  } @else {
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">{{ isEditMode() ? 'Edit Student' : 'Add New Student' }}</h1>
+        <p class="page-subtitle">
+          {{
+            isEditMode()
+              ? 'Update student contact details, academic program, and enrollment status.'
+              : 'Enter student information below. A unique Student ID will be assigned automatically.'
+          }}
+        </p>
+      </div>
+      <div class="id-badge-box">
+        <span class="id-badge-label">Student ID</span>
+        <span class="id-badge-value mono">
+          {{ isEditMode() && editingStudent() ? editingStudent()!.id : 'Auto-generated' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="card form-card">
+      @if (submittedAttempt() && form.invalid) {
+        <div class="form-alert" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" x2="12" y1="8" y2="12" />
+            <line x1="12" x2="12.01" y1="16" y2="16" />
+          </svg>
+          <span>Please review and correct the invalid fields highlighted below before submitting.</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <!-- Personal Info -->
+        <div class="form-section">
+          <div class="section-heading">
+            <h2 class="section-title">Personal &amp; Contact Information</h2>
+            <p class="section-desc">Identity and primary communication details.</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group span-2">
+              <label for="fullName" class="form-label">
+                Full Name <span class="required-mark">*</span>
+              </label>
+              <input
+                id="fullName"
+                type="text"
+                formControlName="fullName"
+                class="form-control"
+                [class.is-invalid]="showError('fullName')"
+                [class.is-valid]="isValidField('fullName')"
+                placeholder="e.g., Aarav Sharma"
+                autocomplete="name"
+              />
+              @if (showError('fullName')) {
+                <div class="field-error">
+                  @if (form.controls.fullName.hasError('required')) {
+                    Full name is required.
+                  } @else if (form.controls.fullName.hasError('minlength')) {
+                    Full name must be at least 2 characters long.
+                  } @else if (form.controls.fullName.hasError('maxlength')) {
+                    Full name cannot exceed 100 characters.
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="field-group">
+              <label for="email" class="form-label">
+                Email Address <span class="required-mark">*</span>
+              </label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                class="form-control"
+                [class.is-invalid]="showError('email')"
+                [class.is-valid]="isValidField('email')"
+                placeholder="e.g., student@campusdesk.edu"
+                autocomplete="email"
+              />
+              @if (showError('email')) {
+                <div class="field-error">
+                  @if (form.controls.email.hasError('required')) {
+                    Email address is required.
+                  } @else if (form.controls.email.hasError('duplicateEmail')) {
+                    This email address is already registered to another student.
+                  } @else {
+                    Please enter a valid email address (e.g., name&#64;domain.com).
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="field-group">
+              <label for="phone" class="form-label">
+                Phone Number <span class="required-mark">*</span>
+              </label>
+              <input
+                id="phone"
+                type="tel"
+                inputmode="numeric"
+                maxlength="10"
+                formControlName="phone"
+                class="form-control mono"
+                [class.is-invalid]="showError('phone')"
+                [class.is-valid]="isValidField('phone')"
+                placeholder="10-digit mobile number"
+              />
+              @if (showError('phone')) {
+                <div class="field-error">
+                  @if (form.controls.phone.hasError('required')) {
+                    Phone number is required.
+                  } @else {
+                    Phone number must contain exactly 10 digits (numbers only).
+                  }
+                </div>
+              } @else {
+                <div class="field-hint tabular-nums">{{ phoneLength }}/10 digits entered</div>
+              }
+            </div>
+
+            <div class="field-group">
+              <label for="gender" class="form-label">
+                Gender <span class="required-mark">*</span>
+              </label>
+              <select
+                id="gender"
+                formControlName="gender"
+                class="form-control"
+                [class.is-invalid]="showError('gender')"
+              >
+                @for (gender of genderOptions; track gender) {
+                  <option [value]="gender">{{ gender }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="form-label">
+                Enrollment Status <span class="required-mark">*</span>
+              </label>
+              <div class="segmented-group" role="radiogroup" aria-label="Enrollment Status">
+                @for (status of statusOptions; track status) {
+                  <label
+                    class="segment-option"
+                    [class.is-selected]="form.controls.status.value === status"
+                    [class.is-active-status]="form.controls.status.value === status && status === 'Active'"
+                    [class.is-inactive-status]="form.controls.status.value === status && status === 'Inactive'"
+                  >
+                    <input
+                      type="radio"
+                      formControlName="status"
+                      [value]="status"
+                      class="sr-only"
+                    />
+                    <span class="badge-dot"></span>
+                    <span>{{ status }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Academic Info -->
+        <div class="form-section">
+          <div class="section-heading">
+            <h2 class="section-title">Academic Details</h2>
+            <p class="section-desc">Program, department, and current year of study.</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="course" class="form-label">
+                Course <span class="required-mark">*</span>
+              </label>
+              <select
+                id="course"
+                formControlName="course"
+                class="form-control"
+                [class.is-invalid]="showError('course')"
+                [class.is-valid]="isValidField('course')"
+                (change)="onCourseSelectionChange(form.controls.course.value)"
+              >
+                <option value="">Select a course...</option>
+                @for (course of courseOptions; track course.name) {
+                  <option [value]="course.name">{{ course.name }}</option>
+                }
+              </select>
+              @if (showError('course')) {
+                <div class="field-error">Course selection is required.</div>
+              }
+            </div>
+
+            <div class="field-group">
+              <label for="department" class="form-label">
+                Department <span class="required-mark">*</span>
+              </label>
+              <select
+                id="department"
+                formControlName="department"
+                class="form-control"
+                [class.is-invalid]="showError('department')"
+                [class.is-valid]="isValidField('department')"
+              >
+                <option value="">Select a department...</option>
+                @for (department of departmentOptions; track department) {
+                  <option [value]="department">{{ department }}</option>
+                }
+              </select>
+              @if (showError('department')) {
+                <div class="field-error">Department selection is required.</div>
+              }
+            </div>
+
+            <div class="field-group">
+              <label for="yearOfStudy" class="form-label">
+                Year of Study <span class="required-mark">*</span>
+              </label>
+              <select
+                id="yearOfStudy"
+                formControlName="yearOfStudy"
+                class="form-control"
+                [class.is-invalid]="showError('yearOfStudy')"
+              >
+                @for (year of yearOptions; track year.value) {
+                  <option [ngValue]="year.value">{{ year.label }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <div class="form-actions-left">
+            <button type="button" class="btn btn-secondary" (click)="resetForm()">
+              Reset
+            </button>
+          </div>
+          <div class="form-actions-right">
+            <a [routerLink]="cancelLink" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <span>{{ isEditMode() ? 'Save Changes' : 'Add Student' }}</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  }
+</section>

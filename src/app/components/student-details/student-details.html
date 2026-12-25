@@ -1,0 +1,179 @@
+<section class="fade-in">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/students">Students</a>
+    <span>/</span>
+    <span>{{ student()?.id ?? 'Not Found' }}</span>
+  </nav>
+
+  @if (student(); as current) {
+    <div class="card profile-hero">
+      <div class="hero-left">
+        <div
+          class="avatar avatar-lg"
+          [style.backgroundColor]="studentService.getAvatarColor(current.fullName)"
+        >
+          {{ studentService.getInitials(current.fullName) }}
+        </div>
+        <div class="hero-info">
+          <div class="hero-title-row">
+            <h1 class="profile-name">{{ current.fullName }}</h1>
+            <span
+              class="badge"
+              [class.badge-active]="current.status === 'Active'"
+              [class.badge-inactive]="current.status === 'Inactive'"
+            >
+              <span class="badge-dot"></span>
+              {{ current.status }}
+            </span>
+          </div>
+          <p class="profile-subtitle">{{ current.course }} · {{ current.department }}</p>
+          <div class="hero-meta">
+            <span class="id-chip mono">{{ current.id }}</span>
+            <span class="meta-dot" aria-hidden="true">•</span>
+            <span>{{ studentService.formatYear(current.yearOfStudy) }}</span>
+            <span class="meta-dot" aria-hidden="true">•</span>
+            <span>Enrolled {{ formatDate(current.enrolledDate) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a [routerLink]="['/students', current.id, 'edit']" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+            <path d="m15 5 4 4" />
+          </svg>
+          <span>Edit Student</span>
+        </a>
+        <button type="button" class="btn btn-danger-ghost" (click)="openDeleteDialog()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18" />
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+          </svg>
+          <span>Delete</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="details-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Personal &amp; Contact Information</h2>
+            <p class="card-subtitle">Registered identity and communication channels</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <dl class="info-list">
+            <div class="info-row">
+              <dt>Student ID</dt>
+              <dd class="mono">{{ current.id }}</dd>
+            </div>
+            <div class="info-row">
+              <dt>Full Name</dt>
+              <dd>{{ current.fullName }}</dd>
+            </div>
+            <div class="info-row">
+              <dt>Email Address</dt>
+              <dd>
+                <a [href]="'mailto:' + current.email" class="contact-link">{{ current.email }}</a>
+              </dd>
+            </div>
+            <div class="info-row">
+              <dt>Phone Number</dt>
+              <dd class="mono">
+                <a [href]="'tel:' + current.phone" class="contact-link">
+                  {{ studentService.formatPhone(current.phone) }}
+                </a>
+              </dd>
+            </div>
+            <div class="info-row">
+              <dt>Gender</dt>
+              <dd>{{ current.gender }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Academic Information</h2>
+            <p class="card-subtitle">Program assignment and current enrollment standing</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <dl class="info-list">
+            <div class="info-row">
+              <dt>Course</dt>
+              <dd>{{ current.course }}</dd>
+            </div>
+            <div class="info-row">
+              <dt>Department</dt>
+              <dd>{{ current.department }}</dd>
+            </div>
+            <div class="info-row">
+              <dt>Year of Study</dt>
+              <dd>{{ studentService.formatYear(current.yearOfStudy) }}</dd>
+            </div>
+            <div class="info-row">
+              <dt>Enrollment Status</dt>
+              <dd>
+                <span
+                  class="badge"
+                  [class.badge-active]="current.status === 'Active'"
+                  [class.badge-inactive]="current.status === 'Inactive'"
+                >
+                  <span class="badge-dot"></span>
+                  {{ current.status }}
+                </span>
+              </dd>
+            </div>
+            <div class="info-row">
+              <dt>Enrolled Date</dt>
+              <dd>{{ formatDate(current.enrolledDate) }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="back-row">
+      <a routerLink="/students" class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 19-7-7 7-7" />
+          <path d="M19 12H5" />
+        </svg>
+        <span>Back to Students</span>
+      </a>
+    </div>
+
+    <app-confirm-dialog
+      [open]="showDeleteDialog()"
+      title="Delete Student Record"
+      message="Are you sure you want to permanently remove"
+      [highlightText]="current.fullName + ' (' + current.id + ')?'"
+      confirmLabel="Delete Student"
+      cancelLabel="Keep Student"
+      variant="danger"
+      (confirmed)="confirmDelete()"
+      (cancelled)="closeDeleteDialog()"
+    />
+  } @else {
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" x2="12" y1="8" y2="12" />
+            <line x1="12" x2="12.01" y1="16" y2="16" />
+          </svg>
+        </div>
+        <h3>Student not found</h3>
+        <p>This student record may have been deleted or does not exist in the current session.</p>
+        <a routerLink="/students" class="btn btn-primary">Return to Student List</a>
+      </div>
+    </div>
+  }
+</section>
